@@ -2,7 +2,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..database import get_db
-from ..models import GameSession, DecisionLog, Scene
+from ..models import Choice, GameSession, DecisionLog, Scene
 from ..schemas import (
     SessionCreateRequest,
     SessionStateResponse,
@@ -11,7 +11,9 @@ from ..schemas import (
     EvidenceSchema,
     DecisionLogSchema,
     FinalReportResponse,
+    WhatIfRequest,
 )
+from ..services.route_simulation import available_alternatives, play_branch, restore_branch
 from ..services.story_engine import StoryEngine
 from ..services.regret import analyze_session_regret
 from ..config import INITIAL_BAYES_PRIORS
@@ -183,6 +185,72 @@ def calculate_final_outcome(session: GameSession, logs: list[DecisionLog]) -> di
     return outcome
 
 
+@router.get("/{session_id}/route-simulation")
+def get_route_simulation_options(session_id: str, db: Session = Depends(get_db)):
+    session = db.get(GameSession, session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+    if session.status == "ACTIVE":
+        raise HTTPException(status_code=409, detail="Alternatif rota için önce oyunu tamamla.")
+
+    options = []
+    for step, log in enumerate(session.decision_logs, 1):
+        scene = db.get(Scene, log.scene_id)
+        selected = db.get(Choice, log.selected_choice_id)
+        if scene is None or selected is None:
+            continue
+        alternatives = available_alternatives(log, scene.choices)
+        if alternatives:
+            options.append({
+                "decision_log_id": log.id,
+                "step": step,
+                "scene": scene.title,
+                "selected": selected.label,
+                "alternatives": [{"id": choice.id, "label": choice.label} for choice in alternatives],
+            })
+    return options
+
+
+@router.post("/{session_id}/route-simulation")
+def run_route_simulation(session_id: str, payload: WhatIfRequest, db: Session = Depends(get_db)):
+    session = db.get(GameSession, session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
+    if session.status == "ACTIVE":
+        raise HTTPException(status_code=409, detail="Alternatif rota için önce oyunu tamamla.")
+    logs = session.decision_logs
+    log = next((entry for entry in logs if entry.id == payload.decision_log_id), None)
+    if log is None:
+        raise HTTPException(status_code=404, detail="Karar kaydı bulunamadı.")
+    choice = db.get(Choice, payload.alternate_choice_id)
+    if choice is None or choice.scene_id != log.scene_id or not available_alternatives(log, [choice]):
+        raise HTTPException(status_code=400, detail="Bu alternatif, seçilen karar anında kullanılamıyordu.")
+
+    actual = route_summary(session, logs)
+    prefix = [entry for entry in logs if entry.id < log.id]
+    transaction = db.begin_nested()
+    try:
+        branch = restore_branch(db, session, log)
+        steps = play_branch(db, branch, choice)
+        alternative = route_summary(branch, prefix + branch.decision_logs)
+        return {"actual": actual, "alternative": alternative, "steps": steps}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        transaction.rollback()
+
+
+def route_summary(session: GameSession, logs: list[DecisionLog]) -> dict:
+    outcome = calculate_final_outcome(session, logs)
+    return {
+        "ending_title": session.current_scene.title,
+        "time_remaining_minutes": session.time_remaining_minutes,
+        "physical_evacuated_count": outcome["physical_evacuated_count"],
+        "physical_evacuated_min": outcome["physical_evacuated_min"],
+        "total_participants": outcome["total_participants"],
+    }
+
+
 def format_session_state(session: GameSession) -> SessionStateResponse:
     bayes_dict = json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS
 
@@ -316,13 +384,20 @@ def get_history(session_id: str, db: Session = Depends(get_db)):
     if not session:
         raise HTTPException(status_code=404, detail="Oturum bulunamadı.")
 
-    logs = db.query(DecisionLog).filter(DecisionLog.session_id == session_id).order_by(DecisionLog.id).all()
+    logs = (
+        db.query(DecisionLog, Scene.title)
+        .outerjoin(Scene, Scene.id == DecisionLog.scene_id)
+        .filter(DecisionLog.session_id == session_id)
+        .order_by(DecisionLog.id)
+        .all()
+    )
     formatted = []
-    for l in logs:
+    for l, scene_title in logs:
         formatted.append({
             "id": l.id,
             "session_id": l.session_id,
             "scene_id": l.scene_id,
+            "scene_title": scene_title,
             "selected_choice_id": l.selected_choice_id,
             "recommended_choice_id": l.recommended_choice_id,
             "method_used": l.method_used,

@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
+import { PixelScene } from './PixelScene';
+import { PixelSprite } from './PixelCrew';
+import '../styles/pixel-artifacts.css';
+
+const crew = ['selin', 'aras', 'ece', 'player', 'kerem', 'deniz', 'lara'];
 
 interface StartScreenProps {
   onStartNew: (playerName: string, alpha: number) => void;
@@ -76,6 +81,14 @@ export const StartScreen: React.FC<StartScreenProps> = ({
           >
             Afet tahliyesinde süre, güvenlik ve grup bütünlüğünü tartarak yedi kişinin sevkine karar ver.
           </div>
+        </div>
+
+        <div className="start-screen__preview" aria-hidden="true">
+          <PixelScene background="env-orientation">
+            <div className="start-screen__crew">
+              {crew.map(code => <PixelSprite key={code} code={code} />)}
+            </div>
+          </PixelScene>
         </div>
 
         {/* Form */}

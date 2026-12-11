@@ -2,6 +2,13 @@
 
 let audioCtx: AudioContext | null = null;
 let soundEnabled = true;
+let radioSpeech: SpeechSynthesisUtterance | null = null;
+
+function stopRadioSpeech() {
+  if (!radioSpeech) return;
+  window.speechSynthesis.cancel();
+  radioSpeech = null;
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -22,11 +29,13 @@ export const sfx = {
 
   toggleMute: (): boolean => {
     soundEnabled = !soundEnabled;
+    if (!soundEnabled) stopRadioSpeech();
     return soundEnabled;
   },
 
   setMuted: (muted: boolean) => {
     soundEnabled = !muted;
+    if (muted) stopRadioSpeech();
   },
 
   // Terminal UI Click / Button Tap
@@ -137,12 +146,12 @@ export const sfx = {
   },
 
   // Glitch static noise burst
-  playGlitch: () => {
+  playGlitch: (level = 0.06, duration = 0.06) => {
     if (!soundEnabled) return;
     try {
       const ctx = getAudioContext();
       if (!ctx) return;
-      const bufferSize = ctx.sampleRate * 0.06; // 60ms
+      const bufferSize = Math.round(ctx.sampleRate * duration);
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
@@ -158,8 +167,8 @@ export const sfx = {
       filter.Q.setValueAtTime(1.5, ctx.currentTime);
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      gain.gain.setValueAtTime(level, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
 
       noise.connect(filter);
       filter.connect(gain);
@@ -168,6 +177,52 @@ export const sfx = {
       noise.start();
     } catch {
       // ignore
+    }
+  },
+
+  playRadioStatic: (signal: number) => {
+    sfx.playGlitch(0.018 + (1 - signal) * 0.08, 0.12);
+  },
+
+  stopRadioSpeech,
+
+  playRadioChannel: (live: boolean, line: string) => {
+    if (!soundEnabled) return;
+    try {
+      const speaker = window.speechSynthesis;
+      const voice = speaker?.getVoices().find(entry => entry.localService && entry.lang.toLowerCase().startsWith('tr'));
+      if (voice) {
+        stopRadioSpeech();
+        const utterance = new SpeechSynthesisUtterance(line);
+        utterance.voice = voice;
+        utterance.lang = 'tr-TR';
+        utterance.rate = live ? .93 : .85;
+        utterance.onend = utterance.onerror = () => {
+          if (radioSpeech === utterance) radioSpeech = null;
+        };
+        radioSpeech = utterance;
+        speaker.speak(utterance);
+        return;
+      }
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const pulses = live ? [0, 0.12, 0.24] : [0, 0.23, 0.46];
+      for (const offset of pulses) {
+        const start = ctx.currentTime + offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = live ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(live ? 250 : 540, start);
+        osc.frequency.exponentialRampToValueAtTime(live ? 105 : 200, start + 0.08);
+        gain.gain.setValueAtTime(0.09, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.1);
+      }
+    } catch {
+      // Audio not permitted or supported.
     }
   },
 };

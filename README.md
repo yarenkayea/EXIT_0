@@ -15,6 +15,14 @@ npm.cmd --prefix frontend ci
 2. [Arayüzü başlat](run_frontend.bat). İki pencere de açık kalsın. Vite penceresindeki yerel adresi tarayıcıda aç. Varsayılan adres [localhost:5173](http://localhost:5173).
 3. Baştan oynamak için adını ve belirsizlik tutumunu seçip **Simülasyona Başla** düğmesine bas. Aynı tarayıcıda son oturuma dönmek için **Kayıtlı Oturumu Sürdür** düğmesini kullan.
 
+## Alternatif rota
+
+Final raporundaki **Alternatif Rotayı Simüle Et** düğmesiyle geçmiş bir karara dönüp farklı bir seçenek deneyebilirsin. EDEN sonraki sahnelerde önerdiği seçenekleri uygular. Rapor iki rotanın finalini, fiziksel tahliye sonucunu ve kalan süresini karşılaştırır. Alternatif koşu oyun kaydını değiştirmez.
+
+**Oynat** düğmesi alternatif rotayı sahne sahne gösterir. İleri ve geri düğmeleriyle veya zaman çizelgesiyle tek bir sahneye gidebilir, o andaki oyuncu sağlığını, grup uyumunu, ekip durumunu ve kalan süreyi görebilirsin.
+
+Oyuncu ve altı ekip arkadaşının piksel çizimleri oyun sahnelerinde ve rota oynatıcısında görünür. Rota oynarken ekip hareket eder. Yaralanan, gruptan ayrılan ve kaybedilen karakterler çizimlerin altında işaretlenir.
+
 ## Belgeler
 
 | İhtiyacın | Belge |

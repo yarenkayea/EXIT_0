@@ -1,0 +1,77 @@
+.radio-console {
+  padding: .9rem 1rem;
+  border: 2px solid #496471;
+  border-bottom: 5px solid #263d4c;
+  border-radius: 6px;
+  background: #172b33;
+  color: #e5f6ed;
+  font-size: .85rem;
+}
+
+.radio-console header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.radio-console header > svg { color: #88dcbc; }
+.radio-console h2 { margin: 0; font-size: .95rem; }
+.radio-console__frequency {
+  margin-left: auto;
+  color: #ceffbb;
+  font: 700 .9rem var(--font-mono);
+}
+
+.radio-console__display {
+  display: grid;
+  gap: .35rem;
+  margin: .65rem 0;
+  padding: .5rem .6rem;
+  background: #0b211e;
+  border: 1px solid #4b7367;
+}
+.radio-console__display > span { color: #a8d0b7; font-size: .75rem; }
+.radio-console[data-lock="true"] .radio-console__display > span { color: #daffc8; }
+
+.radio-console__signal { display: flex; gap: 3px; }
+.radio-console__signal i { width: 1rem; height: .4rem; background: #294b3f; }
+.radio-console__signal i[data-lit="true"] { background: #9aebae; box-shadow: 0 0 .25rem #75f6a15c; }
+.radio-console__meter {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.radio-console__tuning,
+.radio-console__channel-buttons {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.radio-console__tuning input { flex: 1; min-width: 0; accent-color: #7cdfa5; }
+
+.radio-console button {
+  min-height: 2rem;
+  padding: .28rem .55rem;
+  border: 1px solid #6d998f;
+  border-radius: 3px;
+  color: #e1fff0;
+  background: #22443f;
+}
+.radio-console__tuning button { display: grid; place-items: center; }
+.radio-console button:not(:disabled):hover,
+.radio-console button[aria-pressed="true"] { background: #345d52; }
+.radio-console button:disabled { opacity: .55; cursor: default; }
+
+.radio-console__channels { margin-top: .65rem; }
+.radio-console__channel-buttons { flex-wrap: wrap; }
+.radio-console__transcript {
+  margin-top: .5rem;
+  padding: .55rem .65rem;
+  border-left: 2px solid #9aebae;
+  background: #11272a;
+}
+.radio-console__transcript p { margin: 0 0 .35rem; }
+.radio-console__transcript p:last-child { margin-bottom: 0; }

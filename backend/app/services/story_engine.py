@@ -182,6 +182,8 @@ class StoryEngine:
         db: Session,
         session: GameSession,
         choice_id: str,
+        *,
+        commit: bool = True,
     ) -> Dict[str, Any]:
         """
         Executes player decision:
@@ -236,6 +238,7 @@ class StoryEngine:
 
         # Snapshot state before
         state_before = {
+            "bayes_posterior": json.loads(session.bayes_posterior_json) if session.bayes_posterior_json else INITIAL_BAYES_PRIORS,
             "health": session.health,
             "stress": session.stress,
             "energy": session.energy,
@@ -376,7 +379,10 @@ class StoryEngine:
         )
         db.add(decision_log)
 
-        db.commit()
+        if commit:
+            db.commit()
+        else:
+            db.flush()
         db.refresh(session)
 
         return {

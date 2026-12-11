@@ -1,0 +1,30 @@
+.item-pixel-icon,
+.evidence-preview canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.item-pixel-icon { width: 52px; height: 48px; }
+.evidence-preview { margin-top: .6rem; }
+.evidence-preview summary { cursor: pointer; width: fit-content; color: #96e4f3; font-size: .78rem; }
+.evidence-preview canvas {
+  width: min(100%, 384px);
+  height: auto;
+  margin-top: .55rem;
+  border: 1px solid #507184;
+  background: #0c1722;
+}
+.start-screen__preview .pixel-scene { min-height: 9rem; }
+.start-screen__crew {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: .12rem;
+  margin: 0 auto;
+}
+.start-screen__crew .pixel-crew__sprite {
+  width: clamp(18px, 4.5vw, 32px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  filter: drop-shadow(2px 2px #142027);
+}

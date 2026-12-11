@@ -1,13 +1,21 @@
 import React from 'react';
-import { Scene } from '../types/game';
-import { Terminal, UserCheck } from 'lucide-react';
+import { Scene, CharacterState } from '../types/game';
+import { UserCheck } from 'lucide-react';
+import { PixelSprite } from './PixelCrew';
+import { EdenTerminal } from './SceneMoments';
 
 interface DialogueBoxProps {
   scene: Scene;
   lastOutcome?: string | null;
+  character?: CharacterState;
+  edenRecommendation?: string;
 }
 
-export const DialogueBox: React.FC<DialogueBoxProps> = ({ scene, lastOutcome }) => {
+export const DialogueBox: React.FC<DialogueBoxProps> = ({ scene, lastOutcome, character, edenRecommendation }) => {
+  const edenSpeaking = scene.speaker?.includes('EDEN');
+  const stress = character?.stress ?? 0;
+  const expression = character?.injured ? 'injured' : stress >= 75 ? 'startled' : stress >= 45 ? 'tense' : 'calm';
+  const expressionLabel = { injured: 'Yaralı', startled: 'Ürkmüş', tense: 'Gergin', calm: 'Sakin' }[expression];
   return (
     <div
       className="glass-panel"
@@ -66,8 +74,15 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ scene, lastOutcome }) 
       )}
 
       {/* Speaker Tag */}
-      {scene.speaker && (
+      <EdenTerminal key={scene.id} recommendation={edenRecommendation} />
+      {scene.speaker && !edenSpeaking && (
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', alignSelf: 'flex-start' }}>
+          {character && (
+            <div className="dialogue-portrait" data-expression={expression}
+              role="img" aria-label={expressionLabel}>
+              <PixelSprite code={character.code} />
+            </div>
+          )}
           <span
             style={{
               display: 'inline-flex',
@@ -83,7 +98,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ scene, lastOutcome }) 
             }}
             className="font-mono"
           >
-            {scene.speaker.includes('EDEN') ? <Terminal size={12} color="#38bdf8" /> : <UserCheck size={12} color="#fbbf24" />}
+            <UserCheck size={12} color="#fbbf24" />
             {scene.speaker}
           </span>
         </div>

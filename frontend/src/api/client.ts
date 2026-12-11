@@ -6,6 +6,8 @@ import {
   WhatIfResponse,
   SensitivityResponse,
   FinalReportResponse,
+  RouteSimulationOption,
+  RouteSimulationResult,
   DecisionLog,
 } from '../types/game';
 
@@ -97,4 +99,13 @@ export const api = {
 
   getFinalReport: (sessionId: string) =>
     request<FinalReportResponse>(`/api/sessions/${sessionId}/final-report`),
+
+  getRouteSimulationOptions: (sessionId: string) =>
+    request<RouteSimulationOption[]>(`/api/sessions/${sessionId}/route-simulation`),
+
+  simulateRoute: (sessionId: string, decisionLogId: number, alternateChoiceId: string) =>
+    request<RouteSimulationResult>(`/api/sessions/${sessionId}/route-simulation`, {
+      method: 'POST',
+      body: JSON.stringify({ decision_log_id: decisionLogId, alternate_choice_id: alternateChoiceId }),
+    }),
 };

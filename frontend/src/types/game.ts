@@ -128,6 +128,7 @@ export interface DecisionLog {
   id: number;
   session_id: string;
   scene_id: string;
+  scene_title?: string;
   selected_choice_id: string;
   recommended_choice_id?: string;
   method_used: string;
@@ -202,6 +203,40 @@ export interface FinalOutcome {
   decision_consequences: string[];
   notes: string[];
   source: string;
+}
+
+export interface RouteSimulationOption {
+  decision_log_id: number;
+  step: number;
+  scene: string;
+  selected: string;
+  alternatives: { id: string; label: string }[];
+}
+
+export interface RouteSummary {
+  ending_title: string;
+  time_remaining_minutes: number;
+  physical_evacuated_count: number | null;
+  physical_evacuated_min: number;
+  total_participants: number;
+}
+
+export interface RouteSimulationResult {
+  actual: RouteSummary;
+  alternative: RouteSummary;
+  steps: RouteFrame[];
+}
+
+export interface RouteFrame {
+  scene: string;
+  background_key: string | null;
+  choice: string | null;
+  time_remaining_minutes: number;
+  health: number;
+  group_cohesion: number;
+  living_companions: number;
+  total_companions: number;
+  characters?: { code: string; name: string; alive: boolean; injured: boolean; separated: boolean; stress?: number }[];
 }
 
 export interface FinalReportResponse {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { FinalReportResponse, FinalOutcome, FinalOutcomeCharacter } from '../types/game';
 import { AlertCircle, RotateCcw } from 'lucide-react';
+import { RouteSimulationPanel } from './RouteSimulationPanel';
 
 interface FinalReportProps {
   report: FinalReportResponse;
@@ -245,6 +246,10 @@ export const FinalReport: React.FC<FinalReportProps> = ({ report, onRestart }) =
             </div>
           ))}
         </div>
+      </section>
+
+      <section style={panelStyle}>
+        <RouteSimulationPanel key={report.session_id} sessionId={report.session_id} />
       </section>
 
       {report.highest_regret_decision && (

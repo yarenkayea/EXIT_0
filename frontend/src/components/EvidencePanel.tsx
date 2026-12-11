@@ -1,6 +1,7 @@
 import React from 'react';
 import { EvidenceItem } from '../types/game';
 import { Search, X } from 'lucide-react';
+import { EvidencePreview } from './PixelArtifacts';
 
 interface EvidencePanelProps {
   isOpen: boolean;
@@ -147,6 +148,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                     {ev.description}
                   </div>
+                  <EvidencePreview code={ev.code} />
                 </div>
               ))}
             </div>

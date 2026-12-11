@@ -4,14 +4,12 @@ import { Lock, ArrowRight, ShieldAlert } from 'lucide-react';
 
 interface ChoiceListProps {
   choices: Choice[];
-  recommendedChoiceId?: string | null;
   onSelectChoice: (choiceId: string) => void;
   isLoading?: boolean;
 }
 
 export const ChoiceList: React.FC<ChoiceListProps> = ({
   choices,
-  recommendedChoiceId,
   onSelectChoice,
   isLoading = false,
 }) => {
@@ -37,15 +35,9 @@ export const ChoiceList: React.FC<ChoiceListProps> = ({
         <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.08em' }} className="font-mono">
           MEVCUT KARAR ALTERNATİFLERİ ({choices.length})
         </span>
-        {recommendedChoiceId && (
-          <span style={{ fontSize: '0.7rem', color: '#38bdf8' }} className="font-mono">
-            ★ EDEN analizi hazırdır
-          </span>
-        )}
       </div>
 
       {choices.map((choice, index) => {
-        const isRecommended = choice.id === recommendedChoiceId;
         const isLocked = !choice.is_available;
 
         return (
@@ -61,19 +53,12 @@ export const ChoiceList: React.FC<ChoiceListProps> = ({
               textAlign: 'left',
               borderRadius: '8px',
               position: 'relative',
-              background: isRecommended
-                ? 'rgba(14, 165, 233, 0.08)'
-                : isLocked
+              background: isLocked
                 ? 'rgba(0, 0, 0, 0.3)'
                 : 'rgba(22, 29, 40, 0.85)',
-              border: isRecommended
-                ? '1px solid rgba(56, 189, 248, 0.5)'
-                : isLocked
+              border: isLocked
                 ? '1px dashed rgba(255, 255, 255, 0.1)'
                 : '1px solid var(--border-subtle)',
-              boxShadow: isRecommended
-                ? '0 0 16px rgba(14, 165, 233, 0.2)'
-                : 'none',
               opacity: isLocked ? 0.5 : 1,
               cursor: isLocked || isLoading ? 'not-allowed' : 'pointer',
               transition: 'all 0.2s ease',
@@ -86,9 +71,7 @@ export const ChoiceList: React.FC<ChoiceListProps> = ({
             }}
             onMouseLeave={(e) => {
               if (!isLocked && !isLoading) {
-                e.currentTarget.style.borderColor = isRecommended
-                  ? 'rgba(56, 189, 248, 0.5)'
-                  : 'var(--border-subtle)';
+                e.currentTarget.style.borderColor = 'var(--border-subtle)';
                 e.currentTarget.style.transform = 'translateY(0)';
               }
             }}
@@ -104,8 +87,8 @@ export const ChoiceList: React.FC<ChoiceListProps> = ({
                     width: '24px',
                     height: '24px',
                     borderRadius: '4px',
-                    background: isRecommended ? '#0284c7' : 'rgba(255, 255, 255, 0.06)',
-                    color: isRecommended ? '#ffffff' : 'var(--text-secondary)',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    color: 'var(--text-secondary)',
                     fontWeight: 700,
                     fontSize: '0.75rem',
                   }}
@@ -120,14 +103,6 @@ export const ChoiceList: React.FC<ChoiceListProps> = ({
 
               {/* Status Badges */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
-                {isRecommended && (
-                  <span
-                    className="badge badge-cyan"
-                    style={{ fontSize: '0.65rem', padding: '0.15rem 0.4rem' }}
-                  >
-                    ★ EDEN ÖNERİSİ
-                  </span>
-                )}
                 {isLocked ? (
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', color: '#f87171', fontSize: '0.75rem' }}>
                     <Lock size={14} /> KİLİTLİ

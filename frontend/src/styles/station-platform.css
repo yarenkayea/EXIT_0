@@ -1,0 +1,84 @@
+.pixel-scene[data-platform] {
+  min-height: clamp(14rem, 38vw, 21rem);
+  background: #141823;
+}
+
+.station-atmosphere,
+.station-atmosphere__mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.station-atmosphere__mist {
+  top: 52%;
+  overflow: hidden;
+  opacity: .62;
+}
+
+.station-atmosphere__mist i {
+  display: block;
+  position: absolute;
+  top: 8%;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  background: repeating-linear-gradient(0deg, #7e9cb125 0 2px, transparent 2px 5px);
+  mask-image: radial-gradient(ellipse at 58% 48%, #000 20%, transparent 73%);
+}
+
+.station-atmosphere__mist i + i {
+  top: 33%;
+  opacity: .72;
+  transform: scaleX(-1);
+}
+
+.station-atmosphere__lights {
+  position: absolute;
+  display: flex;
+  gap: .42rem;
+  left: 61%;
+  top: 48%;
+  translate: -50% 0;
+  opacity: .3;
+  scale: .45;
+}
+
+.station-atmosphere__lights i {
+  width: .42rem;
+  height: .3rem;
+  background: #ffe2a1;
+  box-shadow: 0 0 .6rem .18rem #ffe5a969;
+}
+
+.station-atmosphere__wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 60% 55%, #ffe0a048, transparent 61%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .station-atmosphere__mist i { animation: station-mist 7s ease-in-out infinite alternate; }
+  .station-atmosphere__mist i + i { animation-delay: -3s; }
+  .station-atmosphere__lights { animation: station-lights 9s ease-in-out infinite; }
+  .station-atmosphere__wash { animation: station-wash 9s ease-in-out infinite; }
+
+  @keyframes station-mist {
+    from { translate: -13% 0; }
+    to { translate: 16% 9%; }
+  }
+
+  @keyframes station-lights {
+    0%, 15% { opacity: .15; scale: .35; }
+    45% { opacity: .65; scale: .85; }
+    64% { opacity: .95; scale: 1.75; translate: -50% 14%; }
+    87%, 100% { opacity: 0; scale: 2.1; translate: -50% 22%; }
+  }
+
+  @keyframes station-wash {
+    0%, 38%, 92%, 100% { opacity: 0; }
+    65% { opacity: .8; }
+  }
+}

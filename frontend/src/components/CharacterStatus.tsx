@@ -1,6 +1,7 @@
 import React from 'react';
 import { CharacterState } from '../types/game';
 import { Users, X } from 'lucide-react';
+import { PixelSprite } from './PixelCrew';
 
 interface CharacterStatusProps {
   isOpen: boolean;
@@ -69,15 +70,18 @@ export const CharacterStatus: React.FC<CharacterStatusProps> = ({ isOpen, onClos
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      {c.name}
-                    </span>
-                    {c.role && (
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                        {c.role}
-                      </div>
-                    )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                    <PixelSprite code={c.code} />
+                    <div>
+                      <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                        {c.name}
+                      </span>
+                      {c.role && (
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                          {c.role}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <span

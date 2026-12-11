@@ -1,0 +1,123 @@
+.pixel-anomaly {
+  position: absolute;
+  pointer-events: none;
+}
+
+.pixel-anomaly--bell {
+  top: 42%;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: center top;
+  z-index: 1;
+}
+
+.pixel-anomaly--bell .pixel-crew__sprite {
+  width: clamp(23px, 5vw, 43px);
+  height: auto;
+  opacity: .83;
+  filter: brightness(.48) saturate(.58) drop-shadow(1px 1px #f284ab) drop-shadow(-1px -1px #4ccbe2);
+}
+
+.pixel-anomaly--cctv {
+  inset: .55rem auto auto 50%;
+  translate: -50% 0;
+  width: min(72%, 22rem);
+  padding: .4rem .55rem .5rem;
+  border: 2px solid #789a8f;
+  background: repeating-linear-gradient(#112623 0 3px, #1a3029 3px 6px);
+  box-shadow: 0 0 1rem #74cfae54;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.pixel-scene[data-anomaly="cctv"] { min-height: max(16rem, min(34vw, 19rem)); }
+
+.pixel-anomaly__recording {
+  display: flex;
+  justify-content: space-between;
+  gap: .4rem;
+  color: #b5f1cc;
+  font: 700 clamp(.53rem, 1.4vw, .68rem) var(--font-mono);
+  letter-spacing: .05em;
+}
+
+.pixel-anomaly__recording span:last-child { color: #ffaca0; }
+
+.pixel-anomaly__figures {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  place-items: end center;
+  min-height: 2.5rem;
+  margin: .2rem .5rem 0;
+  border-bottom: 1px solid #56776a;
+  translate: var(--recording-position) 0;
+}
+
+.pixel-anomaly__figures .pixel-crew__sprite {
+  width: min(100%, 24px);
+  height: auto;
+  filter: grayscale(1) sepia(.25) hue-rotate(85deg) brightness(.85);
+}
+
+.pixel-anomaly__shadow .pixel-crew__sprite {
+  filter: brightness(.45) drop-shadow(1px 0 #a4dbba);
+}
+
+.pixel-anomaly__controls,
+.pixel-anomaly__result {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .4rem;
+}
+
+.pixel-anomaly__controls input {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: #8de8bd;
+}
+
+.pixel-anomaly__controls button,
+.pixel-anomaly__result button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  min-height: 1.9rem;
+  min-width: 1.9rem;
+  padding: .18rem .4rem;
+  color: #e0ffeb;
+  border: 1px solid #75b29e;
+  border-radius: 3px;
+  background: #173d35;
+  font-size: .72rem;
+}
+
+.pixel-anomaly__controls button:disabled,
+.pixel-anomaly__result button:disabled { opacity: .45; cursor: default; }
+
+.pixel-anomaly__result {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-height: 1.9rem;
+  color: #cbf8dc;
+  font-size: .72rem;
+}
+
+@media (max-width: 560px) {
+  .pixel-scene[data-anomaly="cctv"] { min-height: 18rem; }
+  .pixel-anomaly--cctv { top: 3rem; width: min(90%, 22rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-anomaly--bell {
+    animation: anomaly-approach 2300ms steps(1, end) both;
+  }
+
+  @keyframes anomaly-approach {
+    0% { opacity: 0; transform: translateY(-8px) scale(.38); }
+    24% { opacity: .62; transform: translateY(-8px) scale(.38); }
+    53% { opacity: .82; transform: translateY(-3px) scale(.68); }
+    81%, 100% { opacity: 1; transform: translateY(1px) scale(1); }
+  }
+
+}

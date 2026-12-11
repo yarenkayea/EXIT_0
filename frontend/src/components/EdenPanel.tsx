@@ -81,6 +81,13 @@ export const EdenPanel: React.FC<EdenPanelProps> = ({
           </button>
         </div>
 
+        <div style={{ background: '#0d292b', border: '1px solid #407d76', borderRadius: '6px', padding: '0.85rem 1rem' }}>
+          <h3 style={{ fontSize: '0.8rem', color: '#b8ffe9', margin: '0 0 0.3rem' }}>EDEN önerisi</h3>
+          <div style={{ fontSize: '1rem', fontWeight: 700, color: '#fff' }}>
+            {analysis.recommended_choice_label || 'Bu sahnede önerilen bir seçenek yok.'}
+          </div>
+        </div>
+
         {/* Fundamental Principle Banner */}
         <div
           style={{
@@ -265,15 +272,6 @@ export const EdenPanel: React.FC<EdenPanelProps> = ({
             gap: '0.65rem',
           }}
         >
-          <div>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#38bdf8' }} className="font-mono">
-              ÖNERİLEN ALTERNATİF:
-            </span>
-            <div style={{ fontSize: '1rem', fontWeight: 600, color: '#ffffff', marginTop: '0.15rem' }}>
-              {analysis.recommended_choice_label}
-            </div>
-          </div>
-
           <div style={{ fontSize: '0.85rem', color: '#e2e8f0', lineHeight: 1.5 }}>
             {analysis.explanation.summary}
           </div>

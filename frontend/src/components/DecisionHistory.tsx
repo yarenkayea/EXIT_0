@@ -1,6 +1,8 @@
 import React from 'react';
 import { DecisionLog } from '../types/game';
 import { Archive, X, CheckCircle2, AlertCircle, Scale } from 'lucide-react';
+import { DecisionImpactDetails } from './DecisionImpact';
+import { getDecisionImpacts } from '../utils/decisionImpacts';
 
 interface DecisionHistoryProps {
   isOpen: boolean;
@@ -116,7 +118,7 @@ export const DecisionHistory: React.FC<DecisionHistoryProps> = ({
                       <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                         {log.ranking.find((r) => r.choice_id === log.selected_choice_id)?.label || log.selected_choice_id}
                       </div>
-                      {log.selected_score !== undefined && (
+                      {typeof log.selected_score === 'number' && (
                         <div className="font-mono" style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
                           Puan: {log.selected_score.toFixed(2)}
                         </div>
@@ -128,7 +130,7 @@ export const DecisionHistory: React.FC<DecisionHistoryProps> = ({
                       <div style={{ fontWeight: 600, color: '#38bdf8' }}>
                         {log.ranking.find((r) => r.choice_id === log.recommended_choice_id)?.label || log.recommended_choice_id || 'Belirtilmedi'}
                       </div>
-                      {log.recommended_score !== undefined && (
+                      {typeof log.recommended_score === 'number' && (
                         <div className="font-mono" style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
                           Puan: {log.recommended_score.toFixed(2)}
                         </div>
@@ -145,6 +147,8 @@ export const DecisionHistory: React.FC<DecisionHistoryProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  <DecisionImpactDetails impacts={getDecisionImpacts(log.state_before, log.state_after)} />
 
                   {/* What-If Button */}
                   <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid rgba(255, 255, 255, 0.05)', paddingTop: '0.5rem' }}>

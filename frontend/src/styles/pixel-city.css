@@ -1,0 +1,87 @@
+.pixel-scene[data-room="env-static-city"] {
+  min-height: clamp(14rem, 39vw, 22rem);
+  background: #182638;
+}
+
+.pixel-scene[data-room="env-static-city"] .pixel-city__sky {
+  transform: scale(1.04) translateX(var(--city-sky-offset, 0%));
+}
+
+.pixel-scene[data-room="env-static-city"] .pixel-city__buildings {
+  transform: scale(1.08) translateX(var(--city-building-offset, 0%));
+}
+
+.pixel-city__foreground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: scale(1.14) translateX(var(--city-front-offset, 0%));
+}
+
+.pixel-city__lamp {
+  position: absolute;
+  bottom: 26%;
+  width: 4px;
+  height: 35%;
+  background: #182733;
+  box-shadow: 2px 0 #61727e;
+}
+
+.pixel-city__lamp::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 1.1rem;
+  height: 5px;
+  background: #263540;
+  border-bottom: 2px solid #f0bc81;
+  box-shadow: 1px 7px 19px #f3bd764b;
+}
+
+.pixel-city__lamp--near { left: 9%; }
+.pixel-city__lamp--far { right: 11%; height: 29%; bottom: 28%; transform: scaleX(-1); }
+
+.pixel-city__fence {
+  position: absolute;
+  left: 4%;
+  bottom: 8%;
+  display: flex;
+  justify-content: space-between;
+  width: 15%;
+  height: 10%;
+  border-block: 3px solid #303d49;
+}
+.pixel-city__fence i { width: 3px; height: 120%; background: #293441; }
+
+.pixel-city__paper {
+  position: absolute;
+  left: -8%;
+  bottom: 16%;
+  transform: translateX(0);
+}
+.pixel-city__paper i {
+  display: block;
+  width: 9px;
+  height: 5px;
+  background: #f1d9a7;
+  box-shadow: 2px -2px #9c8873;
+  transform: rotate(-16deg);
+}
+.pixel-city__paper--second { bottom: 25%; left: -4%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-city__foreground { transition: transform 220ms ease-out; }
+  .pixel-city__paper { animation: city-wind 9s linear infinite; }
+  .pixel-city__paper--second { animation-delay: -4s; }
+  .pixel-city__paper i { animation: city-paper-turn 1s steps(3, end) infinite; }
+
+  @keyframes city-wind {
+    0% { left: -8%; opacity: 0; }
+    10% { opacity: .95; }
+    55% { opacity: .8; transform: translateY(-13px); }
+    75% { opacity: .75; transform: translateY(5px); }
+    100% { left: 106%; opacity: .1; transform: translateY(0); }
+  }
+  @keyframes city-paper-turn { to { transform: rotate(300deg) scaleY(.65); } }
+}

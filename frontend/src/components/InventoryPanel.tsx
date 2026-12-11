@@ -1,6 +1,7 @@
 import React from 'react';
 import { InventoryItem } from '../types/game';
-import { Package, X, Key, Radio, Battery, FileText, Flashlight, PlusCircle } from 'lucide-react';
+import { Package, X } from 'lucide-react';
+import { ItemPixelIcon } from './PixelArtifacts';
 
 interface InventoryPanelProps {
   isOpen: boolean;
@@ -10,20 +11,6 @@ interface InventoryPanelProps {
 
 export const InventoryPanel: React.FC<InventoryPanelProps> = ({ isOpen, onClose, items }) => {
   if (!isOpen) return null;
-
-  const getItemIcon = (code: string) => {
-    switch (code) {
-      case 'flashlight': return <Flashlight size={20} color="#fbbf24" />;
-      case 'first_aid_kit': return <PlusCircle size={20} color="#ef4444" />;
-      case 'access_card':
-      case 'admin_card': return <Key size={20} color="#38bdf8" />;
-      case 'evacuation_map_fragment': return <FileText size={20} color="#34d399" />;
-      case 'radio': return <Radio size={20} color="#a855f7" />;
-      case 'battery_pack': return <Battery size={20} color="#eab308" />;
-      case 'maintenance_key': return <Key size={20} color="#f97316" />;
-      default: return <Package size={20} color="#94a3b8" />;
-    }
-  };
 
   return (
     <div
@@ -92,7 +79,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({ isOpen, onClose,
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  {getItemIcon(item.code)}
+                  <ItemPixelIcon code={item.code} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

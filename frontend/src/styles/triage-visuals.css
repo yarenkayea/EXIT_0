@@ -1,0 +1,91 @@
+.pixel-scene[data-room="env-triage"] {
+  min-height: clamp(13rem, 36vw, 20rem);
+}
+
+.triage-curtain {
+  position: absolute;
+  top: 29%;
+  left: 27%;
+  width: 30%;
+  height: 39%;
+  overflow: hidden;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, #6cafa037 0 5px, #152d2b37 5px 8px);
+  border-top: 2px solid #95bcb580;
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+
+.triage-curtain span {
+  display: block;
+  position: absolute;
+  left: -22%;
+  top: 22%;
+  width: 23%;
+  height: 87%;
+  opacity: 0;
+  background: #112526;
+  clip-path: polygon(37% 0, 71% 0, 83% 28%, 99% 46%, 100% 100%, 0 100%, 0 47%, 27% 31%);
+}
+
+.treatment-scene.treatment-scene--cutaway {
+  width: min(100%, 28rem);
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.treatment-cutaway {
+  position: relative;
+  flex: 1 1 11rem;
+  min-width: 0;
+  border: 1px solid #84ad9f;
+  overflow: hidden;
+  background: #15252e;
+}
+
+.pixel-scene .treatment-cutaway canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 160 / 68;
+  image-rendering: pixelated;
+  transform: none;
+}
+
+.treatment-cutaway__wrap {
+  position: absolute;
+  left: 44%;
+  top: 45%;
+  width: 20%;
+  height: 29%;
+  pointer-events: none;
+}
+
+.treatment-cutaway__wrap i {
+  display: block;
+  width: 74%;
+  height: 23%;
+  margin-bottom: 3%;
+  border-bottom: 2px solid #bbb6a0;
+  background: #f1ebd5;
+  transform: skewX(-12deg);
+}
+
+.treatment-cutaway__wrap i:nth-child(2) { margin-left: 14%; }
+.treatment-cutaway__wrap i:nth-child(3) { margin-left: 22%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .triage-curtain span { animation: triage-shadow 9s linear infinite; }
+  .treatment-cutaway__wrap i { animation: bandage-wrap 240ms steps(5, end) both; }
+  .treatment-cutaway__wrap i:nth-child(2) { animation-delay: 250ms; }
+  .treatment-cutaway__wrap i:nth-child(3) { animation-delay: 480ms; }
+
+  @keyframes triage-shadow {
+    0%, 16% { translate: 0 0; opacity: 0; }
+    24%, 42% { opacity: .66; }
+    55%, 100% { translate: 550% 0; opacity: 0; }
+  }
+
+  @keyframes bandage-wrap { from { clip-path: inset(0 100% 0 0); } }
+}

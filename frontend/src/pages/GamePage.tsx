@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GameSession, Scene, AnalysisResponse, DecisionLog, FinalReportResponse } from '../types/game';
 import { api } from '../api/client';
 import { HUD } from '../components/HUD';
@@ -7,11 +7,16 @@ import { EdenPanel } from '../components/EdenPanel';
 import { InventoryPanel } from '../components/InventoryPanel';
 import { EvidencePanel } from '../components/EvidencePanel';
 import { DecisionHistory } from '../components/DecisionHistory';
+import { DecisionImpactNotice } from '../components/DecisionImpact';
+import { getDecisionImpacts, getShortImpacts, type DecisionImpact } from '../utils/decisionImpacts';
 import { WhatIfPanel } from '../components/WhatIfPanel';
 import { SensitivityPanel } from '../components/SensitivityPanel';
 import { CharacterStatus } from '../components/CharacterStatus';
 import { FinalReport } from '../components/FinalReport';
 import { sfx } from '../utils/sfx';
+import type { VisitedRoom } from '../components/ExplorationMap';
+import { EndingScene, type TreatmentMoment } from '../components/SceneMoments';
+import type { RescueMode } from '../components/StreetRescue';
 
 interface GamePageProps {
   initialSession: GameSession;
@@ -26,7 +31,15 @@ export const GamePage: React.FC<GamePageProps> = ({
   const [scene, setScene] = useState<Scene | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [lastOutcome, setLastOutcome] = useState<string | null>(null);
+  const [impactNotice, setImpactNotice] = useState<DecisionImpact[]>([]);
   const [loadingDecision, setLoadingDecision] = useState<boolean>(false);
+  const decisionPending = useRef(false);
+  const [exitDirection, setExitDirection] = useState<'left' | 'right'>();
+  const [treatment, setTreatment] = useState<TreatmentMoment>();
+  const [rescueMode, setRescueMode] = useState<RescueMode>();
+  const [showEnding, setShowEnding] = useState(false);
+  const closeEnding = useCallback(() => setShowEnding(false), []);
+  const [visitedRooms, setVisitedRooms] = useState<VisitedRoom[]>([]);
   const [decisionLogs, setDecisionLogs] = useState<DecisionLog[]>([]);
   const [finalReport, setFinalReport] = useState<FinalReportResponse | null>(null);
 
@@ -39,10 +52,23 @@ export const GamePage: React.FC<GamePageProps> = ({
   const [isSensitivityOpen, setIsSensitivityOpen] = useState<boolean>(false);
   const [selectedWhatIfLog, setSelectedWhatIfLog] = useState<DecisionLog | null>(null);
 
+  useEffect(() => {
+    if (!impactNotice.length) return;
+    const timer = window.setTimeout(() => setImpactNotice([]), 4200);
+    return () => window.clearTimeout(timer);
+  }, [impactNotice]);
+
   // Load current scene and background analysis
   const loadSceneAndAnalysis = async (sessId: string) => {
     try {
-      const curScene = await api.getCurrentScene(sessId);
+      const [curScene, history] = await Promise.all([
+        api.getCurrentScene(sessId),
+        api.getDecisionHistory(sessId).catch(() => null),
+      ]);
+      if (history) setVisitedRooms(history.logs.map(log => ({
+        id: log.scene_id,
+        title: log.scene_title ?? log.scene_id.replaceAll('_', ' '),
+      })));
       setScene(curScene);
       if (curScene.is_ending) {
         setFinalReport(await api.getFinalReport(sessId));
@@ -151,18 +177,48 @@ export const GamePage: React.FC<GamePageProps> = ({
 
   // Handle player choice
   const handleSelectChoice = async (choiceId: string) => {
+    if (!scene || decisionPending.current) return;
+    decisionPending.current = true;
     sfx.playSelect();
+    setImpactNotice([]);
     setLoadingDecision(true);
     try {
       const res = await api.makeDecision(session.id, choiceId);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (choiceId === 'med_use_kit' || choiceId === 'med_improvise') {
+        const before = session.characters.find(person => person.code === 'aras');
+        const after = res.session_state.characters.find(person => person.code === 'aras');
+        if (before && after) {
+          setTreatment({
+            before: before.health,
+            after: after.health,
+            aid: choiceId === 'med_use_kit' ? 'kit' : 'bandage',
+          });
+          await new Promise<void>(resolve => window.setTimeout(resolve, reducedMotion ? 1000 : 1650));
+          setTreatment(undefined);
+        }
+      }
+      if (choiceId === 'cross_group_rescue' || choiceId === 'cross_quick_reach') {
+        setRescueMode(choiceId === 'cross_group_rescue' ? 'group' : 'solo');
+        await new Promise<void>(resolve => window.setTimeout(resolve, reducedMotion ? 500 : 1400));
+        setRescueMode(undefined);
+      } else if (res.next_scene.id !== scene.id && !reducedMotion) {
+        const choiceIndex = scene.choices.findIndex(choice => choice.id === choiceId);
+        setExitDirection(choiceIndex % 2 === 0 ? 'left' : 'right');
+        await new Promise<void>(resolve => window.setTimeout(resolve, 480));
+        setExitDirection(undefined);
+      }
+      setVisitedRooms(rooms => [...rooms, { id: scene.id, title: scene.title }]);
       setSession(res.session_state);
       setScene(res.next_scene);
       setLastOutcome(res.choice_outcome || null);
+      setImpactNotice(getShortImpacts(getDecisionImpacts(session, res.session_state)));
 
       // Check if ending reached
       if (res.session_state.status === 'COMPLETED' || res.session_state.status === 'GAME_OVER' || res.next_scene.is_ending) {
         try {
           const report = await api.getFinalReport(session.id);
+          setShowEnding(true);
           setFinalReport(report);
           sfx.playEden();
         } catch (e) {
@@ -183,6 +239,7 @@ export const GamePage: React.FC<GamePageProps> = ({
     } catch (err: any) {
       alert(`Karar uygulanamadı: ${err.message}`);
     } finally {
+      decisionPending.current = false;
       setLoadingDecision(false);
     }
   };
@@ -201,8 +258,15 @@ export const GamePage: React.FC<GamePageProps> = ({
 
   // If game is completed, show FinalReport
   if (finalReport) {
+    if (showEnding && scene) return (
+      <>
+        <EndingScene scene={scene} onComplete={closeEnding} />
+        <DecisionImpactNotice impacts={impactNotice} />
+      </>
+    );
     return (
       <div style={{ position: 'relative', minHeight: '100vh', padding: '1rem' }}>
+        <DecisionImpactNotice impacts={impactNotice} />
         <FinalReport
           report={finalReport}
           onRestart={onRestartSession}
@@ -232,12 +296,21 @@ export const GamePage: React.FC<GamePageProps> = ({
       }}
     >
 
+      <DecisionImpactNotice impacts={impactNotice} />
+
       {/* Main Scene View (approx 70% width on desktop) */}
       <SceneView
         scene={scene}
+        characters={session.characters}
+        hasFlashlight={session.items.some(item => item.code === 'flashlight')}
+        devicePowered={session.evidence.some(item => item.code === 'repeated_service')}
+        exitDirection={exitDirection}
+        treatment={treatment}
+        rescueMode={rescueMode}
+        visitedRooms={visitedRooms}
         lastOutcome={lastOutcome}
-        recommendedChoiceId={analysis?.recommended_choice_id}
         onSelectChoice={handleSelectChoice}
+        edenRecommendation={analysis?.scene_id === scene.id ? analysis.recommended_choice_label : undefined}
         isLoading={loadingDecision}
       />
 
